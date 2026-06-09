@@ -41,6 +41,21 @@ Seven Python files in `app/`. Each one does exactly one thing.
 | `scripts/seed_issues.py` | Files the catalog onto the fork via PyGithub |
 | `scripts/simulate.py` | Fires a synthetic issue at `/simulate` for local testing |
 
+## Prerequisites
+
+- **`DEVIN_API_KEY`** — app.devin.ai → Settings → API Keys.
+- **`DEVIN_ORG_ID`** — app.devin.ai → Settings → Service Users.
+- **Devin's GitHub integration** — Devin opens the PR itself, so its workspace
+  must have push access to the fork. Configure once in Devin's settings.
+- **`GITHUB_TOKEN`** — a fine-grained PAT scoped to **only** the fork
+  (`Samanvay96/superset` or your equivalent). Required repository permissions:
+  - **Issues**: read (orchestrator) + write (only if running `seed_issues.py`)
+  - **Pull requests**: read
+  - **Metadata**: read (always required for fine-grained PATs)
+
+  A classic PAT with `repo` scope also works but is overly broad — prefer the
+  fine-grained option.
+
 ## Quick start
 
 ```bash
