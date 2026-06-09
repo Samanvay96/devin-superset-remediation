@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="refresh" content="15" />
+  <title>Devin Remediator &mdash; {{ fork }}</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131722;
+      --line: #1f2533;
+      --text: #d7dde8;
+      --muted: #7c8597;
+      --good: #4ade80;
+      --warn: #facc15;
+      --bad: #f87171;
+      --info: #60a5fa;
+    }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .sub { color: var(--muted); margin-bottom: 24px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    .card .value { font-size: 28px; font-weight: 600; margin-top: 6px; }
+    table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 8px; overflow: hidden; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
+    th { color: var(--muted); font-weight: 500; text-transform: uppercase; font-size: 11px; letter-spacing: .04em; }
+    td a { color: var(--info); text-decoration: none; }
+    td a:hover { text-decoration: underline; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .s-queued, .s-running, .s-unknown { background: rgba(96, 165, 250, .15); color: var(--info); }
+    .s-blocked, .s-suspended { background: rgba(250, 204, 21, .15); color: var(--warn); }
+    .s-finished, .s-succeeded { background: rgba(74, 222, 128, .15); color: var(--good); }
+    .s-stopped, .s-error, .s-expired, .s-failed { background: rgba(248, 113, 113, .15); color: var(--bad); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .small { color: var(--muted); font-size: 12px; }
+    .empty { padding: 32px; text-align: center; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <h1>Devin Remediator</h1>
+  <div class="sub">Fork: <span class="mono">{{ fork }}</span> &middot; auto-refresh 15s</div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label">Total</div>
+      <div class="value">{{ metrics.total }}</div>
+    </div>
+    <div class="card">
+      <div class="label">Active</div>
+      <div class="value" style="color: var(--info)">{{ metrics.active }}</div>
+    </div>
+    <div class="card">
+      <div class="label">Succeeded</div>
+      <div class="value" style="color: var(--good)">{{ metrics.succeeded }}</div>
+    </div>
+    <div class="card">
+      <div class="label">Failed</div>
+      <div class="value" style="color: var(--bad)">{{ metrics.failed }}</div>
+    </div>
+    <div class="card">
+      <div class="label">Success rate</div>
+      <div class="value">
+        {% if metrics.success_rate is none %}&mdash;{% else %}{{ '%.0f' % (metrics.success_rate * 100) }}%{% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">Avg time to PR</div>
+      <div class="value">
+        {% if metrics.avg_time_to_pr_seconds is none %}
+          &mdash;
+        {% elif metrics.avg_time_to_pr_seconds < 60 %}
+          {{ '%.0f' % metrics.avg_time_to_pr_seconds }}s
+        {% else %}
+          {{ '%.1f' % (metrics.avg_time_to_pr_seconds / 60) }}m
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if sessions %}
+  <table>
+    <thead>
+      <tr>
+        <th>Issue</th>
+        <th>Status</th>
+        <th>Started</th>
+        <th>Finished</th>
+        <th>PR</th>
+        <th>Devin session</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in sessions %}
+      <tr>
+        <td>
+          {% if s.github_issue_url %}<a href="{{ s.github_issue_url }}" target="_blank">#{{ s.github_issue_number }}</a>{% else %}#{{ s.github_issue_number }}{% endif %}
+          <div class="small">{{ s.github_issue_title }}</div>
+        </td>
+        <td><span class="pill s-{{ s.status }}">{{ s.status }}</span></td>
+        <td class="small mono">{{ s.created_at[:19] }}</td>
+        <td class="small mono">{% if s.finished_at %}{{ s.finished_at[:19] }}{% else %}&mdash;{% endif %}</td>
+        <td>{% if s.pr_url %}<a href="{{ s.pr_url }}" target="_blank">open</a>{% else %}&mdash;{% endif %}</td>
+        <td>{% if s.devin_session_url %}<a href="{{ s.devin_session_url }}" target="_blank" class="mono">{{ s.devin_session_id[:16] }}&hellip;</a>{% else %}<span class="mono">{{ s.devin_session_id[:16] }}&hellip;</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">No sessions yet. Fire one with <span class="mono">scripts/simulate.py</span> or label an issue with <span class="mono">{{ fork }}</span> with <span class="mono">devin-remediate</span>.</div>
+  {% endif %}
+</body>
+</html>

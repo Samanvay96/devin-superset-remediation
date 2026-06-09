@@ -1,0 +1,10 @@
+services:
+  orchestrator:
+    build: .
+    container_name: devin-remediator
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
