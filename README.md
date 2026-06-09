@@ -86,17 +86,16 @@ a PR link.
 
 ## How "succeeded" is defined
 
-A row counts as **Succeeded** in the dashboard only when:
+A row counts as **Succeeded** in the dashboard the moment the status poller
+finds a PR on `devin/issue-<N>` (created after the session started) via the
+GitHub API — regardless of whether Devin's own session is still `running`.
 
-1. The Devin session has reached a terminal state (`finished`, `suspended`,
-   `stopped`, `blocked`, `expired`, or `error`).
-2. **AND** the status poller found a PR on `devin/issue-<N>` on the fork via the
-   GitHub API.
-
-That second clause is the one that matters. Devin's session may stay in
-`suspended/inactivity` long after it's done — the agent waits for follow-up
-input, then idles out. Our deliverable is the PR, not the agent's session
-closure. So the success counter is gated on the PR existing.
+Devin's session may stay in `suspended/inactivity` long after it's done — the
+agent waits for follow-up input, then idles out. Our deliverable is the PR,
+not the agent's session closure, so the success counter is gated on the PR
+existing. A row only counts as **Failed** if Devin reaches a terminal state
+(`finished`, `suspended`, `stopped`, `blocked`, `expired`, or `error`) without
+ever producing a PR.
 
 ## Observability
 
