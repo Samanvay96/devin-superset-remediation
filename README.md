@@ -27,11 +27,12 @@ GitHub fork (labeled issue)
 
 ## What's in the box
 
-Seven Python files in `app/`. Each one does exactly one thing.
+Six Python modules in `app/`, one dashboard template, and two helper
+scripts. Each does exactly one thing.
 
 | Path | Purpose |
 |---|---|
-| `app/main.py` | FastAPI app: lifespan that starts both pollers, `/simulate`, `/dashboard`, JSON APIs |
+| `app/main.py` | FastAPI app: lifespan that starts both pollers, `/simulate`, `/dashboard` |
 | `app/github.py` | `list_labeled_issues`, `find_pr_by_branch`, `dispatch_issue`, the prompt template, `DispatchError` |
 | `app/pollers.py` | Two async loops (`poll_github_events_forever`, `poll_status_forever`) sharing one `_loop` helper |
 | `app/devin.py` | Two functions: `create_session()`, `get_session()`. Plus `is_terminal()` |
@@ -79,10 +80,10 @@ docker compose restart orchestrator
 open http://localhost:8000/dashboard
 ```
 
-The GitHub event poller hits its first tick at startup, finds the two
-labeled issues, and dispatches them to Devin. Within ~30s the status
-poller flips each row through `queued → running → suspended/finished` with
-a PR link.
+Once `seed_issues.py` has filed the labeled issues onto the fork, the
+GitHub event poller picks them up on its next tick (up to 60s) and
+dispatches them to Devin. Within ~30s the status poller flips each row
+through `queued → running → suspended/finished` with a PR link.
 
 ## How "succeeded" is defined
 
